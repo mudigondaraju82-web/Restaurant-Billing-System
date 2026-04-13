@@ -1,0 +1,125 @@
+total = 0
+
+bfrate = [30, 35, 40, 20, 15, 20, 30]
+lunchrate = [80, 120, 20, 120, 150, 160, 30]
+dinner_rate = [65, 50, 70, 80, 65, 110, 50]
+
+purchased = [0] * 7
+
+
+def display_main():
+    print("\n====== ABC RESTAURANT ======")
+    print("A. Breakfast")
+    print("B. Lunch")
+    print("C. Dinner")
+    print("D. Exit")
+
+
+def display_menu(menu, rate, title):
+    print(f"\n--- {title} Menu ---")
+    for i in range(len(menu)):
+        print(f"[{i}] {menu[i]} - Rs {rate[i]}")
+
+
+def order(menu, rate):
+    global total
+
+    while True:
+        display_menu(menu, rate, "Food")
+
+        try:
+            code = int(input("Enter item code (0-6): "))
+            if code < 0 or code > 6:
+                print("Invalid code!")
+                continue
+
+            qty = int(input("Enter quantity: "))
+
+            amount = qty * rate[code]
+            purchased[code] += amount
+            total += amount
+
+            print(f"Current Total: Rs {total}")
+
+            choice = int(input("1. Add more\n2. Checkout\nEnter choice: "))
+            if choice == 2:
+                break
+
+        except ValueError:
+            print("Invalid input! Try again.")
+
+
+def print_bill(menu):
+    global total
+
+    print("\n====== BILL ======")
+
+    for i in range(len(menu)):
+        if purchased[i] != 0:
+            print(f"{menu[i]} : Rs {purchased[i]}")
+
+    gst = total * 0.12
+    cgst = gst / 2
+    sgst = gst / 2
+
+    print(f"\nGST: Rs {gst:.2f}")
+    print(f"CGST: Rs {cgst:.2f}")
+    print(f"SGST: Rs {sgst:.2f}")
+    print(f"TOTAL: Rs {total}")
+
+    display_total_words()
+
+
+def display_total_words():
+    temp = total
+
+    if temp == 0:
+        print("Total in words: Zero")
+        return
+
+    words = ["Zero", "One", "Two", "Three", "Four",
+             "Five", "Six", "Seven", "Eight", "Nine"]
+
+    result = []
+    while temp > 0:
+        result.append(words[temp % 10])
+        temp //= 10
+
+    result.reverse()  # ✅ FIXED (correct order)
+
+    print("Total in words:", " ".join(result))
+
+
+def main():
+    bfmenu = ["Toast", "Idli-Vada", "Dosa", "Upma", "Milk", "Tea", "Coffee"]
+    lunchmenu = ["Veg Biryani", "Special Meal", "Roti", "Dal",
+                 "Paneer Tikka", "Veg Mix", "Ice Cream"]
+    dinnermenu = ["Fried Rice", "Spaghetti", "Burger",
+                  "Pasta", "Noodles", "Paratha", "Fruit Salad"]
+
+    while True:
+        display_main()
+        choice = input("Enter your choice: ").strip().lower()
+
+        if choice == 'a':
+            order(bfmenu, bfrate)
+            print_bill(bfmenu)
+
+        elif choice == 'b':
+            order(lunchmenu, lunchrate)
+            print_bill(lunchmenu)
+
+        elif choice == 'c':
+            order(dinnermenu, dinner_rate)
+            print_bill(dinnermenu)
+
+        elif choice == 'd':
+            print("Thank you! Visit again.")
+            break
+
+        else:
+            print("Invalid choice!")
+
+
+if __name__ == "__main__":
+    main()
